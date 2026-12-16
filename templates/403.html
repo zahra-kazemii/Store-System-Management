@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}عدم دسترسی{% endblock %}
+
+{% block content %}
+    <h1>عدم دسترسی</h1>
+    <p>شما به این بخش دسترسی ندارید.</p>
+    <p><a href="{% url 'accounts:dashboard' %}">بازگشت به داشبورد</a></p>
+{% endblock %}

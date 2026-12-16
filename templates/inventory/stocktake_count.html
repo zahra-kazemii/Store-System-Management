@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load product_extras %}
+
+{% block title %}شمارش انبارگردانی{% endblock %}
+
+{% block content %}
+    <h1>شمارش انبارگردانی #{{ stocktake.pk }}</h1>
+
+    {% if stocktake.note %}
+        <div class="info">
+            <p><span class="label">یادداشت:</span> {{ stocktake.note }}</p>
+        </div>
+    {% endif %}
+
+    <form method="get" class="filters">
+        <div class="field">
+            <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
+            {{ form.q }}
+        </div>
+        <button type="submit" class="btn">جست‌وجو</button>
+    </form>
+    <p class="help">برای شمارش با اسکن بارکد، بارکد را در کادر جست‌وجو بزن؛ ردیف کالا و کادر تعداد آن انتخاب می‌شود.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {% if items %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>نام کالا</th>
+                            <th>بارکد</th>
+                            <th>گروه</th>
+                            <th>موجودی سیستم</th>
+                            <th>تعداد شمارش‌شده</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.product.barcode }}</td>
+                                <td>{{ item.product.group.name }}</td>
+                                <td>{{ item.system_quantity|thousands }}</td>
+                                <td>
+                                    <input type="number" min="0" name="count_{{ item.pk }}"
+                                           value="{{ item.counted_quantity|default_if_none:'' }}"
+                                           {% if focus_item == item.pk %}autofocus{% endif %}>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="help">ردیف‌هایی که خالی بمانند «شمارش نشده» در نظر گرفته می‌شوند و هنگام تایید نادیده گرفته می‌شوند.</p>
+            <button type="submit" name="action" value="save" class="btn">ذخیرهٔ پیش‌نویس</button>
+            <button type="submit" name="action" value="submit" class="btn">ارسال برای تایید</button>
+        {% else %}
+            <p class="help">کالایی با این مشخصات پیدا نشد</p>
+        {% endif %}
+    </form>
+
+    <p><a href="{% url 'inventory:stocktake_detail' stocktake.pk %}">مشاهدهٔ جزئیات</a></p>
+    <p><a href="{% url 'inventory:stocktake_list' %}">بازگشت به لیست انبارگردانی‌ها</a></p>
+{% endblock %}

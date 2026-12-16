@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}افزودن کالا{% endblock %}
+
+{% block content %}
+    <h1>افزودن کالا</h1>
+
+    {% if no_groups %}
+        <p>هنوز هیچ گروه کالایی ثبت نشده است. برای افزودن کالا ابتدا یک گروه بسازید.</p>
+        <p><a class="link-btn" href="{% url 'products:group_add' %}">افزودن گروه</a></p>
+    {% else %}
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn">ذخیره</button>
+        </form>
+    {% endif %}
+
+    <p><a href="{% url 'products:product_list' %}">بازگشت به لیست کالاها</a></p>
+{% endblock %}

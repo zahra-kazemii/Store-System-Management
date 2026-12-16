@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load product_extras %}
+
+{% block title %}چاپ گروهی برچسب{% endblock %}
+
+{% block extra_head %}{% include "products/_label_styles.html" %}{% endblock %}
+
+{% block content %}
+    <h1>چاپ گروهی برچسب</h1>
+
+    <form method="get" class="filters">
+        <div class="field">
+            <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
+            {{ form.q }}
+        </div>
+        <div class="field">
+            <label for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>
+            {{ form.group }}
+        </div>
+        <div class="field">
+            <label for="{{ form.internal_only.id_for_label }}">{{ form.internal_only.label }}</label>
+            {{ form.internal_only }}
+        </div>
+        <input type="hidden" name="type" value="{{ label_type }}">
+        <button type="submit" class="btn">فیلتر</button>
+    </form>
+
+    {% if products %}
+        <form method="post" action="{% url 'products:product_labels' %}">
+            {% csrf_token %}
+            <div class="field">
+                <label for="type">نوع برچسب</label>
+                <select name="type" id="type">
+                    {% for value, label in label_types.items %}
+                        <option value="{{ value }}"{% if value == label_type %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>انتخاب</th>
+                            <th>نام کالا</th>
+                            <th>بارکد</th>
+                            <th>قیمت فروش</th>
+                            <th>تعداد برچسب</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                            <tr{% if not product.is_active %} class="row-inactive"{% endif %}>
+                                <td><input type="checkbox" name="select_{{ product.pk }}" value="1"></td>
+                                <td>{{ product.name }}</td>
+                                <td>
+                                    {{ product.barcode }}
+                                    {% if product.is_internal_barcode %}<span class="help">داخلی</span>{% endif %}
+                                </td>
+                                <td>{{ product.sale_price|thousands }}</td>
+                                <td>
+                                    <input type="number" name="count_{{ product.pk }}" value="1" min="1" max="{{ max_copies }}">
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="btn">چاپ برچسب‌های انتخاب‌شده</button>
+        </form>
+    {% else %}
+        <p class="help">کالایی برای چاپ برچسب پیدا نشد</p>
+    {% endif %}
+
+    <p><a href="{% url 'products:product_list' %}">بازگشت به لیست کالاها</a></p>
+{% endblock %}

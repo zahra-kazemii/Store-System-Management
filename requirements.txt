@@ -1,0 +1,2 @@
+jdatetime
+python-barcode==0.16.1

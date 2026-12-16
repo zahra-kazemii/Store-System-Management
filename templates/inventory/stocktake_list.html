@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load product_extras %}
+{% load inventory_extras %}
+
+{% block title %}انبارگردانی‌ها{% endblock %}
+
+{% block content %}
+    <h1>انبارگردانی‌ها</h1>
+
+    <form method="post" action="{% url 'inventory:stocktake_create' %}">
+        {% csrf_token %}
+        <div class="field">
+            <label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
+            {{ form.note }}
+        </div>
+        <button type="submit" class="btn">انبارگردانی جدید</button>
+    </form>
+
+    <p class="help">با ساخت انبارگردانی، برای همهٔ کالاهای فعال یک ردیف با موجودی فعلی سیستم ساخته می‌شود.</p>
+
+    {% if page_obj.object_list %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>شماره</th>
+                        <th>وضعیت</th>
+                        <th>سازنده</th>
+                        <th>تاریخ ایجاد</th>
+                        <th>تاییدکننده</th>
+                        <th>تاریخ تایید</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stocktake in page_obj %}
+                        <tr>
+                            <td>{{ stocktake.pk }}</td>
+                            <td>
+                                <span class="status {% if stocktake.status == 'approved' %}active{% elif stocktake.status == 'rejected' %}locked{% else %}inactive{% endif %}">
+                                    {{ stocktake.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ stocktake.created_by.username }}</td>
+                            <td>{{ stocktake.created_at|jalali }}</td>
+                            <td>{{ stocktake.approved_by.username|default:'—' }}</td>
+                            <td>{{ stocktake.approved_at|jalali|default:'—' }}</td>
+                            <td class="actions">
+                                {% if stocktake.is_editable %}
+                                    <a href="{% url 'inventory:stocktake_count' stocktake.pk %}">شمارش</a>
+                                {% endif %}
+                                <a href="{% url 'inventory:stocktake_detail' stocktake.pk %}">جزئیات</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}">قبلی</a>
+                {% endif %}
+                <span>صفحهٔ {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">بعدی</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p class="help">هنوز انبارگردانی‌ای ساخته نشده است</p>
+    {% endif %}
+
+    <p><a href="{% url 'accounts:products' %}">بازگشت به کالا و انبار</a></p>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}کالا و انبار{% endblock %}
+
+{% block content %}
+    <h1>کالا و انبار</h1>
+    <ul class="menu">
+        <li><a href="{% url 'products:group_list' %}">گروه‌های کالا</a></li>
+        <li><a href="{% url 'products:product_list' %}">لیست کالاها</a></li>
+        <li><a href="{% url 'inventory:stock_list' %}">موجودی انبار</a></li>
+        <li><a href="{% url 'inventory:low_stock' %}">کالاهای کم‌موجود ({{ low_stock_count }})</a></li>
+        <li><a href="{% url 'inventory:movement_add' %}">ثبت ورود/خروج دستی</a></li>
+        <li><a href="{% url 'inventory:stocktake_list' %}">انبارگردانی</a></li>
+    </ul>
+    <p><a href="{% url 'accounts:dashboard' %}">بازگشت به داشبورد</a></p>
+{% endblock %}

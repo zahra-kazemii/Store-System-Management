@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load product_extras %}
+{% load inventory_extras %}
+
+{% block title %}کاردکس کالا{% endblock %}
+
+{% block content %}
+    <h1>کاردکس کالا</h1>
+
+    <div class="info">
+        <p><span class="label">نام کالا:</span> {{ product.name }}</p>
+        <p><span class="label">بارکد:</span> {{ product.barcode }}</p>
+        <p><span class="label">گروه:</span> {{ product.group.name }}</p>
+        <p><span class="label">واحد:</span> {{ product.get_unit_display }}</p>
+        <p><span class="label">موجودی فعلی:</span> {{ product.stock|thousands }}</p>
+    </div>
+
+    <form method="get" class="filters">
+        <div class="field">
+            <label for="{{ form.start.id_for_label }}">{{ form.start.label }}</label>
+            {{ form.start }}
+        </div>
+        <div class="field">
+            <label for="{{ form.end.id_for_label }}">{{ form.end.label }}</label>
+            {{ form.end }}
+        </div>
+        <button type="submit" class="btn">فیلتر</button>
+    </form>
+
+    {% if page_obj.object_list %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>تاریخ</th>
+                        <th>نوع حرکت</th>
+                        <th>ورود</th>
+                        <th>خروج</th>
+                        <th>مانده بعد از حرکت</th>
+                        <th>علت</th>
+                        <th>کاربر</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movement in page_obj %}
+                        <tr>
+                            <td>{{ movement.created_at|jalali }}</td>
+                            <td>{{ movement.get_movement_type_display }}</td>
+                            <td>{% if movement.quantity > 0 %}{{ movement.quantity|thousands }}{% else %}—{% endif %}</td>
+                            <td>{% if movement.quantity < 0 %}{{ movement.quantity|absolute|thousands }}{% else %}—{% endif %}</td>
+                            <td>{{ movement.balance_after|thousands }}</td>
+                            <td>{{ movement.reason|default:'—' }}</td>
+                            <td>{{ movement.created_by.username }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">قبلی</a>
+                {% endif %}
+                <span>صفحهٔ {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">بعدی</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p class="help">حرکتی ثبت نشده است</p>
+    {% endif %}
+
+    <p><a href="{% url 'inventory:stock_list' %}">بازگشت به موجودی انبار</a></p>
+{% endblock %}

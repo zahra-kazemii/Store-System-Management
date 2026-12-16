@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load product_extras %}
+{% load inventory_extras %}
+
+{% block title %}ویرایش کالا{% endblock %}
+
+{% block content %}
+    <h1>ویرایش کالا</h1>
+
+    {% if not is_manager %}
+        <p class="help">تغییر قیمت فقط توسط مدیر انجام می‌شود</p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn">ذخیره</button>
+    </form>
+
+    {# stock is only shown for information and cannot be changed here. #}
+    <p class="help">موجودی فعلی: {{ product.stock }}</p>
+
+    {# The price-change history is only shown to the manager. #}
+    {% if is_manager %}
+        <h2>تاریخچهٔ قیمت</h2>
+        {% if price_changes %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>تاریخ</th>
+                            <th>تغییردهنده</th>
+                            <th>قیمت خرید قبلی</th>
+                            <th>قیمت خرید جدید</th>
+                            <th>قیمت فروش قبلی</th>
+                            <th>قیمت فروش جدید</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for change in price_changes %}
+                            <tr>
+                                <td>{{ change.changed_at|jalali }}</td>
+                                <td>{{ change.changed_by.username }}</td>
+                                <td>{{ change.old_purchase_price|thousands }}</td>
+                                <td>{{ change.new_purchase_price|thousands }}</td>
+                                <td>{{ change.old_sale_price|thousands }}</td>
+                                <td>{{ change.new_sale_price|thousands }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="help">تاکنون تغییری در قیمت این کالا ثبت نشده است.</p>
+        {% endif %}
+    {% endif %}
+
+    <p><a href="{% url 'products:product_list' %}">بازگشت به لیست کالاها</a></p>
+{% endblock %}

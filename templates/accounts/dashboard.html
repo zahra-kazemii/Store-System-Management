@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}داشبورد | سامانه فروشگاه{% endblock %}
+
+{% block content %}
+    <h1>داشبورد</h1>
+
+    <div class="info">
+        <p><span class="label">نام کاربری:</span> {{ user.username }}</p>
+        <p><span class="label">نقش:</span> {{ user.get_role_display }}</p>
+    </div>
+
+    {% if low_stock_count is not None %}
+        <div class="alert warning">
+            <a href="{% url 'inventory:low_stock' %}">کالاهای کم‌موجود: {{ low_stock_count }}</a>
+        </div>
+    {% endif %}
+
+    {% if menu %}
+        <ul class="menu">
+            {% for item in menu %}
+                <li><a href="{% url item.url_name %}">{{ item.label }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <p><a href="{% url 'accounts:password_change' %}">تغییر رمز عبور</a></p>
+
+    <form class="logout-form" method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary">خروج</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load product_extras %}
+{% load inventory_extras %}
+
+{% block title %}گزارش انبارگردانی{% endblock %}
+
+{% block content %}
+    <style>
+        @media print {
+            .report-row td {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            th {
+                background-color: #f9fafb !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+
+    <h1>گزارش انبارگردانی #{{ stocktake.pk }}</h1>
+
+    <div class="info">
+        <p><span class="label">وضعیت:</span> {{ stocktake.get_status_display }}</p>
+        <p><span class="label">سازنده:</span> {{ stocktake.created_by.username }}</p>
+        <p><span class="label">تاریخ ایجاد:</span> {{ stocktake.created_at|jalali }}</p>
+        {% if stocktake.submitted_at %}
+            <p><span class="label">تاریخ ارسال:</span> {{ stocktake.submitted_at|jalali }}</p>
+        {% endif %}
+        {% if stocktake.approved_by %}
+            <p><span class="label">تاییدکننده/ردکننده:</span> {{ stocktake.approved_by.username }}</p>
+            <p><span class="label">تاریخ تایید/رد:</span> {{ stocktake.approved_at|jalali }}</p>
+        {% endif %}
+        {% if stocktake.note %}
+            <p><span class="label">یادداشت:</span> {{ stocktake.note }}</p>
+        {% endif %}
+    </div>
+
+    <p class="no-print">
+        <button type="button" class="link-btn" onclick="window.print()">چاپ</button>
+    </p>
+
+    {% if stocktake.is_editable %}
+        <p class="no-print"><a class="link-btn" href="{% url 'inventory:stocktake_count' stocktake.pk %}">ادامهٔ شمارش</a></p>
+    {% elif stocktake.status == 'submitted' and user.role == 'manager' %}
+        <form method="post" action="{% url 'inventory:stocktake_approve' stocktake.pk %}" class="toggle-form">
+            {% csrf_token %}
+            <button type="submit" class="btn-small ok">تایید</button>
+        </form>
+        <form method="post" action="{% url 'inventory:stocktake_reject' stocktake.pk %}" class="toggle-form">
+            {% csrf_token %}
+            <button type="submit" class="btn-small danger">رد</button>
+        </form>
+    {% endif %}
+
+    {% if report_items %}
+        <h2>اختلاف‌ها</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>نام کالا</th>
+                        <th>بارکد</th>
+                        <th>گروه</th>
+                        <th>موجودی سیستم</th>
+                        <th>تعداد شمارش‌شده</th>
+                        <th>اختلاف</th>
+                        <th>نوع</th>
+                        <th>مبلغ (قیمت خرید)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report_items %}
+                        <tr class="report-row{% if item.is_shortage %} row-low-stock{% endif %}">
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.product.barcode }}</td>
+                            <td>{{ item.product.group.name }}</td>
+                            <td>{{ item.system_quantity|thousands }}</td>
+                            <td>{{ item.counted_quantity|thousands }}</td>
+                            <td>
+                                {% if item.is_surplus %}+{{ item.difference|thousands }}{% else %}−{{ item.difference|absolute|thousands }}{% endif %}
+                            </td>
+                            <td>{% if item.is_shortage %}کسری{% else %}اضافی{% endif %}</td>
+                            <td>{{ item.difference_value|absolute|thousands }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info">
+            <p><span class="label">جمع کسری:</span> {{ shortage_total|thousands }}</p>
+            <p><span class="label">جمع اضافی:</span> {{ surplus_total|thousands }}</p>
+        </div>
+    {% else %}
+        <p class="help">اختلافی ثبت نشده است</p>
+    {% endif %}
+
+    {% if stocktake.status == 'draft' and uncounted_count %}
+        <p class="help">تعداد {{ uncounted_count }} ردیف هنوز شمارش نشده است.</p>
+    {% endif %}
+
+    <p class="no-print"><a href="{% url 'inventory:stocktake_list' %}">بازگشت به لیست انبارگردانی‌ها</a></p>
+{% endblock %}

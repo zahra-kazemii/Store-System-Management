@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}سامانه فروشگاه{% endblock %}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+            background-color: #f2f4f7;
+            color: #1f2937;
+            line-height: 1.8;
+        }
+        .container {
+            max-width: 720px;
+            margin: 60px auto;
+            padding: 0 16px;
+        }
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        h1 {
+            font-size: 22px;
+            margin: 0 0 24px;
+            text-align: center;
+            color: #111827;
+        }
+        .field {
+            margin-bottom: 16px;
+        }
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #374151;
+        }
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background-color: #fff;
+        }
+        .field input:focus,
+        .field select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .field-error {
+            color: #991b1b;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        .help {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 11px 16px;
+            font-family: inherit;
+            font-size: 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: #2563eb;
+            color: #ffffff;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+        .alert {
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+        .info {
+            margin-bottom: 24px;
+        }
+        .info p {
+            margin: 8px 0;
+            font-size: 15px;
+        }
+        .info .label {
+            color: #6b7280;
+        }
+        .logout-form {
+            margin: 0;
+        }
+        .menu {
+            list-style: none;
+            margin: 0 0 24px;
+            padding: 0;
+        }
+        .menu li {
+            margin-bottom: 8px;
+        }
+        .menu a {
+            display: block;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+        .menu a:hover {
+            background-color: #eff6ff;
+        }
+        .btn-secondary {
+            background-color: #ef4444;
+        }
+        .btn-secondary:hover {
+            background-color: #dc2626;
+        }
+        .alert.success {
+            background-color: #dcfce7;
+            border-color: #86efac;
+            color: #166534;
+        }
+        .alert.warning {
+            background-color: #fef3c7;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 8px 10px;
+            text-align: right;
+        }
+        th {
+            background-color: #f9fafb;
+        }
+        .status.active { color: #166534; }
+        .status.inactive { color: #92400e; }
+        .status.locked { color: #991b1b; }
+        /* Inactive products look dimmed in the list. */
+        .row-inactive td {
+            opacity: 0.45;
+        }
+        /* Low-stock rows are highlighted with a warning colour. */
+        .row-low-stock td {
+            background-color: #fef3c7;
+        }
+        .badge-low {
+            display: inline-block;
+            margin-inline-start: 6px;
+            padding: 1px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            background-color: #f59e0b;
+            color: #ffffff;
+        }
+        .actions a {
+            color: #2563eb;
+            margin-left: 8px;
+        }
+        .toggle-form {
+            display: inline;
+        }
+        .btn-small {
+            padding: 5px 10px;
+            font-family: inherit;
+            font-size: 13px;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+        }
+        .btn-small.danger { background-color: #ef4444; }
+        .btn-small.ok { background-color: #16a34a; }
+        .link-btn {
+            display: inline-block;
+            padding: 9px 16px;
+            margin-bottom: 16px;
+            background-color: #2563eb;
+            color: #fff;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .link-btn:hover { background-color: #1d4ed8; }
+        .disabled {
+            display: block;
+            padding: 10px 14px;
+            border: 1px dashed #d1d5db;
+            border-radius: 8px;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .field input[type="checkbox"] {
+            width: auto;
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+        .filters .field {
+            margin-bottom: 0;
+            flex: 1 1 160px;
+        }
+        .filters .btn {
+            width: auto;
+            padding: 10px 20px;
+        }
+        .table-wrap {
+            overflow-x: auto;
+        }
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .pagination a {
+            color: #2563eb;
+        }
+        /* Printing: drop the page chrome and any element marked .no-print. */
+        @media print {
+            body {
+                background-color: #ffffff;
+            }
+            .container {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+            }
+            .card {
+                border: none;
+                box-shadow: none;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>

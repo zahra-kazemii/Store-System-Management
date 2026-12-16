@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}چاپ برچسب‌ها{% endblock %}
+
+{% block extra_head %}{% include "products/_label_styles.html" %}{% endblock %}
+
+{% block content %}
+    <div class="no-print">
+        <h1>چاپ برچسب‌ها ({{ label_type_label }})</h1>
+        <p>
+            <button type="button" class="btn" onclick="window.print()">چاپ</button>
+            <a class="link-btn" href="{% url 'products:product_labels' %}">بازگشت</a>
+        </p>
+    </div>
+
+    {% if labels %}
+        <div class="labels-grid">
+            {% for product in labels %}
+                {% include "products/_label.html" %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="help">هیچ کالایی برای چاپ انتخاب نشده است.</p>
+    {% endif %}
+{% endblock %}

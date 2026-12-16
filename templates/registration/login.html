@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}ورود | سامانه فروشگاه{% endblock %}
+
+{% block content %}
+    <h1>ورود به سامانه</h1>
+
+    {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+            <div class="alert">{{ error }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" action="{% url 'accounts:login' %}">
+        {% csrf_token %}
+
+        <div class="field">
+            <label for="{{ form.username.id_for_label }}">نام کاربری</label>
+            {{ form.username }}
+        </div>
+
+        <div class="field">
+            <label for="{{ form.password.id_for_label }}">رمز عبور</label>
+            {{ form.password }}
+        </div>
+
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <div class="field">
+            <button type="submit" class="btn">ورود</button>
+        </div>
+    </form>
+{% endblock %}

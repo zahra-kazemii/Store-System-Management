@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load product_extras %}
+
+{% block title %}کالاهای کم‌موجود{% endblock %}
+
+{% block content %}
+    <style>
+        /* Keep the warning colour on every low-stock row when printing. */
+        @media print {
+            .row-low-stock td {
+                background-color: #fef3c7 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            th {
+                background-color: #f9fafb !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+
+    <h1>کالاهای کم‌موجود</h1>
+
+    <p class="no-print">
+        <button type="button" class="link-btn" onclick="window.print()">چاپ</button>
+    </p>
+
+    {% if products %}
+        <p class="help">تعداد کالاهای کم‌موجود: {{ products|length }}</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>نام کالا</th>
+                        <th>بارکد</th>
+                        <th>گروه</th>
+                        <th>موجودی</th>
+                        <th>حداقل موجودی</th>
+                        <th>مقدار کسری</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr class="row-low-stock">
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.barcode }}</td>
+                            <td>{{ product.group.name }}</td>
+                            <td>{{ product.stock|thousands }}</td>
+                            <td>{{ product.min_stock|thousands }}</td>
+                            <td>{{ product.shortage|thousands }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="help">هیچ کالای کم‌موجودی وجود ندارد.</p>
+    {% endif %}
+
+    <p class="no-print"><a href="{% url 'accounts:products' %}">بازگشت به کالا و انبار</a></p>
+{% endblock %}

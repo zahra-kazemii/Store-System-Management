@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load product_extras %}
+
+{% block title %}لیست کالاها{% endblock %}
+
+{% block content %}
+    <h1>لیست کالاها</h1>
+
+    <p>
+        <a class="link-btn" href="{% url 'products:product_add' %}">افزودن کالا</a>
+        <a class="link-btn" href="{% url 'products:product_labels' %}">چاپ گروهی برچسب</a>
+    </p>
+
+    <form method="get" class="filters">
+        <div class="field">
+            <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
+            {{ form.q }}
+        </div>
+        <div class="field">
+            <label for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>
+            {{ form.group }}
+        </div>
+        <div class="field">
+            <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+            {{ form.status }}
+        </div>
+        <button type="submit" class="btn">جست‌وجو</button>
+    </form>
+
+    {% if page_obj.object_list %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>نام کالا</th>
+                        <th>بارکد</th>
+                        <th>گروه</th>
+                        <th>واحد</th>
+                        <th>قیمت خرید</th>
+                        <th>قیمت فروش</th>
+                        <th>موجودی</th>
+                        <th>حداقل موجودی</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in page_obj %}
+                        <tr{% if not product.is_active %} class="row-inactive"{% endif %}>
+                            <td>{{ product.name }}</td>
+                            <td>
+                                {{ product.barcode }}
+                                {% if product.is_internal_barcode %}<span class="help">داخلی</span>{% endif %}
+                            </td>
+                            <td>{{ product.group.name }}</td>
+                            <td>{{ product.get_unit_display }}</td>
+                            <td>{{ product.purchase_price|thousands }}</td>
+                            <td>{{ product.sale_price|thousands }}</td>
+                            <td>{{ product.stock }}</td>
+                            <td>{{ product.min_stock }}</td>
+                            <td>
+                                {% if product.is_active %}
+                                    <span class="status active">فعال</span>
+                                {% else %}
+                                    <span class="status inactive">غیرفعال</span>
+                                {% endif %}
+                            </td>
+                            <td class="actions">
+                                <a href="{% url 'products:product_edit' product.pk %}">ویرایش</a>
+                                <a href="{% url 'products:product_label' product.pk %}">چاپ برچسب</a>
+                                <form class="toggle-form" method="post" action="{% url 'products:product_toggle' product.pk %}">
+                                    {% csrf_token %}
+                                    {% if product.is_active %}
+                                        <button type="submit" class="btn-small danger">غیرفعال کردن</button>
+                                    {% else %}
+                                        <button type="submit" class="btn-small ok">فعال کردن</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">قبلی</a>
+                {% endif %}
+                <span>صفحهٔ {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">بعدی</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p class="help">کالایی پیدا نشد</p>
+    {% endif %}
+
+    <p><a href="{% url 'accounts:products' %}">بازگشت به کالا و انبار</a></p>
+{% endblock %}

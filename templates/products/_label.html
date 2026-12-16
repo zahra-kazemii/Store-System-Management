@@ -1,0 +1,11 @@
+{% load product_extras %}
+<div class="label{% if label_type == 'shelf' %} label-shelf{% endif %}">
+    <div class="label-name">{{ product.name }}</div>
+    {% if label_type == 'shelf' %}
+        <div class="label-price">{{ product.sale_price|thousands }}</div>
+    {% else %}
+        <div class="label-barcode">{{ product.barcode|barcode_svg }}</div>
+        <div class="label-code">{{ product.barcode }}</div>
+        <div class="label-price">{{ product.sale_price|thousands }}</div>
+    {% endif %}
+</div>

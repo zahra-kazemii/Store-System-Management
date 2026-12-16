@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load product_extras %}
+
+{% block title %}موجودی انبار{% endblock %}
+
+{% block content %}
+    <h1>موجودی انبار</h1>
+
+    <p><a class="link-btn" href="{% url 'inventory:movement_add' %}">ثبت ورود/خروج دستی</a></p>
+
+    <p><a href="{% url 'inventory:low_stock' %}">مشاهدهٔ کالاهای کم‌موجود</a></p>
+
+    <form method="get" class="filters">
+        <div class="field">
+            <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
+            {{ form.q }}
+        </div>
+        <div class="field">
+            <label for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>
+            {{ form.group }}
+        </div>
+        <button type="submit" class="btn">جست‌وجو</button>
+    </form>
+
+    {% if page_obj.object_list %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>نام کالا</th>
+                        <th>بارکد</th>
+                        <th>گروه</th>
+                        <th>واحد</th>
+                        <th>موجودی فعلی</th>
+                        <th>حداقل موجودی</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in page_obj %}
+                        <tr{% if not product.is_active %} class="row-inactive"{% elif product.min_stock and product.stock < product.min_stock %} class="row-low-stock"{% endif %}>
+                            <td>
+                                {{ product.name }}
+                                {% if product.is_active and product.min_stock and product.stock < product.min_stock %}
+                                    <span class="badge-low">کم‌موجود</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ product.barcode }}</td>
+                            <td>{{ product.group.name }}</td>
+                            <td>{{ product.get_unit_display }}</td>
+                            <td>{{ product.stock|thousands }}</td>
+                            <td>{{ product.min_stock|thousands }}</td>
+                            <td class="actions">
+                                <a href="{% url 'inventory:kardex' product.pk %}">کاردکس</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">قبلی</a>
+                {% endif %}
+                <span>صفحهٔ {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">بعدی</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p class="help">کالایی پیدا نشد</p>
+    {% endif %}
+
+    <p><a href="{% url 'accounts:products' %}">بازگشت به کالا و انبار</a></p>
+{% endblock %}

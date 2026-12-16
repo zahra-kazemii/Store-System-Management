@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}گروه‌های کالا{% endblock %}
+
+{% block content %}
+    <h1>گروه‌های کالا</h1>
+
+    <p><a class="link-btn" href="{% url 'products:group_add' %}">افزودن گروه</a></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>نام گروه</th>
+                <th>قابل برگشت</th>
+                <th>تعداد کالا</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for group in groups %}
+                <tr>
+                    <td>{{ group.name }}</td>
+                    <td>{% if group.is_returnable %}بله{% else %}خیر{% endif %}</td>
+                    <td>{{ group.product_count }}</td>
+                    <td><a href="{% url 'products:group_edit' group.pk %}">ویرایش</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">گروهی ثبت نشده است.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="help">توجه: گروه‌ها قابل حذف نیستند.</p>
+    <p><a href="{% url 'accounts:products' %}">بازگشت به کالا و انبار</a></p>
+{% endblock %}
